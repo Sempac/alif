@@ -18,6 +18,7 @@ const CA_LEVELS = {
 };
 const CA_ROUND = 10;
 const CA_PASS = 8;      // bonnes réponses sur 10 pour débloquer le niveau suivant
+const caSeconds = (lvl) => 15 + 5 * (lvl - 1); // temps par question : 15 s (niveau 1) à 30 s (niveau 4)
 const CA_FAST = 5000;   // ms : réponse « éclair » ⚡
 const CA_EVERY = 15;    // une vignette toutes les 15 bonnes réponses
 
@@ -44,7 +45,8 @@ function caState() {
   c.best = c.best || {};      // 'add1' → meilleur score /10
   c.total = c.total || 0;     // bonnes réponses au total
   c.bestStreak = c.bestStreak || 0;
-  c.fast = c.fast || 0;       // réponses éclair au total
+  c.fast = c.fast || 0;
+  if (c.timer === undefined) c.timer = true; // minuterie activée par défaut       // réponses éclair au total
   return c;
 }
 const caTitle = (total) => CA_TITLES.filter((t) => total >= t[0]).pop();
@@ -115,7 +117,9 @@ function calcul() {
       <button class="tile ca-mix" data-go="calcPlay" data-arg="mix" ${mixOpen ? '' : 'disabled'}><span>⚡</span>Défi éclair
         <small>les 4 opérations mélangées</small></button>
     </div>
+    <div style="text-align:center;margin:8px 0"><button class="btn alt small" id="tm">⏱️ Minuterie : ${c.timer ? 'oui' : 'non'}</button></div>
     <p class="muted" style="text-align:center">Réponds vite pour gagner des ⚡, enchaîne les bonnes réponses pour la 🔥 !</p>`;
+  $('#tm').onclick = () => { c.timer = !c.timer; save(); calcul(); };
 }
 
 function calcLevels(op) {
@@ -146,7 +150,8 @@ function calcPlay(arg) {
   const round = caRound(isMix ? shuffle(ops) : ops, lvlOf);
   const back = isMix ? 'calcul' : 'calcLevels';
   const token = stopFlag;
-  let i = 0, score = 0, streak = 0, topStreak = 0, fastN = 0, bonus = 0, t0 = 0, typed = '', locked = false, timer = 0;
+  let i = 0, score = 0, streak = 0, topStreak = 0, fastN = 0, bonus = 0, t0 = 0, typed = '', locked = false, timer = 0, tick = 0, totalMs = 0, timeouts = 0;
+  const lvlNow = (q) => isMix ? c.unlocked[q.op] : level;
 
   const onKey = (e) => {
     if (token !== stopFlag) return document.removeEventListener('keydown', onKey);
@@ -161,11 +166,14 @@ function calcPlay(arg) {
     if (i >= round.length) return finish();
     const q = round[i];
     typed = ''; locked = false; t0 = Date.now();
+    clearInterval(tick);
+    const limit = c.timer ? caSeconds(lvlNow(q)) * 1000 : 0;
     app.innerHTML = `
       <header class="top"><button class="back" data-go="${back}" data-arg="${isMix ? '' : op}">←</button>
         <div class="progress"><div style="width:${i / round.length * 100}%"></div></div>
         <div class="stars">⭐ ${S.stars}</div></header>
       <div class="quiz ca-quiz">
+        ${limit ? '<div class="ca-timer"><i id="tbar"></i><b id="tsec"></b></div>' : ''}
         <div class="ca-streak" id="streak">${streak >= 2 ? `🔥 ${streak}` : '&nbsp;'}</div>
         <div class="ca-q ${CA_OPS[q.op].cls}"><span dir="ltr">${q.pre}</span>
           <span class="ca-ans" id="ans" dir="ltr">?</span>${q.post ? `<span dir="ltr">${q.post}</span>` : ''}</div>
@@ -176,6 +184,17 @@ function calcPlay(arg) {
       </div>`;
     $$('.ca-pad button').forEach((b) => b.onclick = () => press(b.dataset.d));
     $('#say').onclick = () => caSay(q.say);
+    if (limit) {
+      tick = setInterval(() => {
+        if (token !== stopFlag || locked) return clearInterval(tick);
+        const left = limit - (Date.now() - t0), bar = $('#tbar');
+        if (!bar) return clearInterval(tick);
+        bar.style.width = Math.max(0, left / limit * 100) + '%';
+        $('#tsec').textContent = Math.max(0, Math.ceil(left / 1000)) + ' s';
+        bar.parentElement.classList.toggle('low', left <= 5000);
+        if (left <= 0) { clearInterval(tick); typed = ''; check(true); }
+      }, 100);
+    }
   };
 
   const press = (d) => {
@@ -186,9 +205,10 @@ function calcPlay(arg) {
     const el = $('#ans'); if (el) el.textContent = typed || '?';
   };
 
-  const check = () => {
-    locked = true;
-    const q = round[i], ms = Date.now() - t0, ok = +typed === q.ans;
+  const check = (timedOut) => {
+    locked = true; clearInterval(tick);
+    const q = round[i], ms = Date.now() - t0, ok = !timedOut && +typed === q.ans;
+    totalMs += ms; if (timedOut) timeouts++;
     const fb = $('#fb'), ans = $('#ans');
     if (ok) {
       score++; streak++; topStreak = Math.max(topStreak, streak);
@@ -207,7 +227,7 @@ function calcPlay(arg) {
       timer = setTimeout(() => { i++; show(); }, c.total % CA_EVERY === 0 ? 1900 : 1000);
     } else {
       streak = 0; ans.classList.add('bad');
-      fb.innerHTML = `La réponse est <b>${caFmt(q.ans)}</b>
+      fb.innerHTML = `${timedOut ? '⏰ Temps écoulé ! ' : ''}La réponse est <b>${caFmt(q.ans)}</b>
         <br><button class="btn small" id="nx">Suivant →</button>`;
       buzz(); save();
       $('#nx').onclick = () => { i++; show(); };
@@ -215,7 +235,7 @@ function calcPlay(arg) {
   };
 
   const finish = () => {
-    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('keydown', onKey); clearInterval(tick);
     const key = isMix ? 'mix' : op + level;
     const prev = c.best[key] || 0;
     if (score > prev) c.best[key] = score;
@@ -235,7 +255,7 @@ function calcPlay(arg) {
         <h2>${msg}</h2>
         <div>${score} bonnes réponses sur ${round.length}</div>
         <div class="earned">${'⭐'.repeat(n)}</div>
-        <div class="ca-stats"><span>⚡ ${fastN} éclair</span><span>🔥 série max ${topStreak}</span><span>${t[1]} ${t[2]}</span></div>
+        <div class="ca-stats"><span>⚡ ${fastN} éclair</span><span>🔥 série max ${topStreak}</span>${c.timer ? `<span>⏱️ ${Math.round(totalMs / 1000)} s en tout</span>` : ''}<span>${t[1]} ${t[2]}</span></div>
         ${unlockMsg}
         <div class="btn-row">
           ${nextBtn}

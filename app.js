@@ -2,7 +2,7 @@
 // Alif — application d'arabe pour Zeydoune.
 // Écrans : accueil, histoires, lettres jumelles, révision, test des lettres, espace parent.
 
-const VERSION = 'alif-v2.4';
+const VERSION = 'alif-v2.5';
 const HERO = 'Zeydoune';
 const KEY = 'alif-data';
 
