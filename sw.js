@@ -1,6 +1,6 @@
 ﻿// Cache de l'application pour qu'elle s'ouvre sans internet.
 // Changer VERSION quand la liste SHELL change (et VERSION dans app.js).
-const VERSION = 'alif-v13';
+const VERSION = 'alif-v14';
 const SHELL = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   'data/audio.js',
   'motus.js',
   'ordre.js',
+  'calcul.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',

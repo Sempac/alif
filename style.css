@@ -339,3 +339,41 @@ table.conf .ar { font-size: 1.8rem; }
 .otile.lift { opacity: .35; }
 .otile.used { visibility: hidden; }
 .otile.ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -60%) scale(1.08); box-shadow: 0 10px 20px #0003; border-color: var(--pink); margin: 0; text-align: center; }
+
+/* ───── Calcul mental ───── */
+.t-calcul { background: linear-gradient(135deg, #22b3a2, #3d8bff); }
+.ca-add { background: linear-gradient(135deg, #22b3a2, #5fd6a0); }
+.ca-sub { background: linear-gradient(135deg, #ff8a3d, #ffb347); }
+.ca-mul { background: linear-gradient(135deg, #7a5cff, #b05cff); }
+.ca-div { background: linear-gradient(135deg, #ff5c8a, #ff8aa8); }
+.ca-mix { background: linear-gradient(135deg, #ffc83d, #ff8a3d); grid-column: 1 / -1; }
+.ca-mix:disabled { opacity: .45; }
+.ca-title { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.ca-t-ico { font-size: 2.8rem; }
+.ca-t-txt { flex: 1; display: flex; flex-direction: column; font-size: 1.3rem; }
+.ca-t-txt small { font-size: .85rem; color: var(--muted); }
+.ca-quiz { gap: 10px; }
+.ca-streak { min-height: 2rem; font-size: 1.5rem; font-weight: 800; color: var(--orange); }
+.ca-q { display: flex; align-items: center; gap: 14px; font-size: 3.6rem; font-weight: 800; color: #fff; padding: 18px 32px; border-radius: 28px; box-shadow: 0 6px 0 #0002; }
+.ca-ans { min-width: 5.5rem; text-align: center; background: #fff; color: var(--ink); border-radius: 18px; padding: 0 12px; }
+.ca-ans.good { background: #dff7e7; color: #1c8c4a; animation: pop .4s; }
+.ca-ans.bad { background: #ffe3e3; color: #c0392b; animation: shake .4s; }
+.ca-fb { min-height: 3.4rem; font-size: 1.25rem; font-weight: 800; text-align: center; }
+.ca-arnum { font-family: 'Noto Naskh Arabic', serif; color: var(--purple); font-size: 1.6rem; margin-left: 6px; }
+.ca-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 380px; }
+.ca-pad button { font: inherit; font-size: 2rem; font-weight: 800; min-height: 74px; border: 3px solid #0001; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 4px 0 #0002; }
+.ca-pad button:active { transform: translateY(3px); }
+.ca-pad .ca-ok { background: var(--teal); color: #fff; }
+.ca-pad .ca-del { background: #ffe9d6; }
+.ca-stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-weight: 800; }
+.ca-unlock { font-size: 1.4rem; font-weight: 800; color: var(--teal); animation: pop .5s; }
+.ca-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.ca-st { background: #fff; border-radius: 20px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 0 #0001; opacity: .55; }
+.ca-st.got { opacity: 1; animation: pop .4s; }
+.ca-st .e { font-size: 3rem; }
+.ca-st .ar { font-size: 1.5rem; color: var(--purple); }
+.ca-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.ca-confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: caFall linear forwards; }
+@keyframes caFall { to { transform: translateY(110vh) rotate(720deg); } }
+@media (min-width: 700px) { .ca-q { font-size: 4.6rem; } .ca-pad button { min-height: 90px; } }
+.btn.small { padding: 8px 16px; font-size: 1rem; border-radius: 16px; }

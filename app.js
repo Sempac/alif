@@ -2,7 +2,7 @@
 // Alif — application d'arabe pour Zeydoune.
 // Écrans : accueil, histoires, lettres jumelles, révision, test des lettres, espace parent.
 
-const VERSION = 'alif-v2.3';
+const VERSION = 'alif-v2.4';
 const HERO = 'Zeydoune';
 const KEY = 'alif-data';
 
@@ -214,6 +214,7 @@ function home() {
       <button class="tile t-test" data-go="test"><span>🎯</span>Test des lettres${S.testDone ? '' : ' <em class="badge-new">à faire</em>'}</button>
       <button class="tile t-motus" data-go="motus"><span>🧩</span>Mots à trous<small>trouve les lettres qui manquent</small></button>
       <button class="tile t-ordre" data-go="ordre"><span>🧱</span>Phrases en ordre<small>remets les mots à leur place</small></button>
+      <button class="tile t-calcul" data-go="calcul"><span>🧮</span>Calcul mental<small>+ − × ÷ et des récompenses</small></button>
     </div>`;
 }
 
@@ -675,7 +676,7 @@ function dashboard() {
   };
 }
 
-const ROUTES = { home, library, story, twins, twinSession, review, test, parent, motus, motusPlay, ordre, ordrePlay };
+const ROUTES = { home, library, story, twins, twinSession, review, test, parent, motus, motusPlay, ordre, ordrePlay, calcul, calcLevels, calcPlay, calcAlbum };
 
 // ───────────── Démarrage ─────────────
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
