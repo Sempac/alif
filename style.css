@@ -365,6 +365,12 @@ table.conf .ar { font-size: 1.8rem; }
 .ca-pad button:active { transform: translateY(3px); }
 .ca-pad .ca-ok { background: var(--teal); color: #fff; }
 .ca-pad .ca-del { background: #ffe9d6; }
+.ca-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; max-width: 420px; }
+.ca-choices button { font: inherit; font-size: 2.2rem; font-weight: 800; flex: 0 0 calc((100% - 24px) / 3); min-height: 90px; border: 3px solid #0001; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 4px 0 #0002; }
+.ca-choices button:active { transform: translateY(3px); }
+.ca-choices button.good { background: #dff7e7; color: #1c8c4a; border-color: #1c8c4a; }
+.ca-choices button.bad { background: #ffe3e3; color: #c0392b; border-color: #c0392b; }
+.ca-choices button.once { opacity: .35; box-shadow: none; }
 .ca-stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-weight: 800; }
 .ca-unlock { font-size: 1.4rem; font-weight: 800; color: var(--teal); animation: pop .5s; }
 .ca-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
